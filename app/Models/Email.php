@@ -8,13 +8,21 @@ class Email extends Model
 {
     protected $fillable = [
         'subject',
-        'recipient',
         'body',
         'status',
+        'user_id',        // remitente
+        'recipient_id',   // destinatario
     ];
 
-    public function user()
+    // Remitente del email
+    public function sender()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Destinatario del email
+    public function recipient()
+    {
+        return $this->belongsTo(User::class, 'recipient_id');
     }
 }

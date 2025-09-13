@@ -16,8 +16,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('recipient_id')->constrained('users')->cascadeOnDelete();
             $table->string('subject');
-            $table->string('recipient');
             $table->text('body');
             $table->enum('status', ['pending', 'sent'])->default('pending');
         });

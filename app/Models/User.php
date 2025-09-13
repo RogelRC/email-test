@@ -53,4 +53,19 @@ class User extends Authenticatable
     public function emails(){
         return $this->hasMany(Email::class);
     }
+
+    public function sentEmails()
+    {
+        return $this->hasMany(Email::class, 'user_id');
+    }
+
+    public function receivedEmails()
+    {
+        return $this->hasMany(Email::class, 'recipient_id');
+    }
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
 }
