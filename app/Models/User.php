@@ -26,7 +26,7 @@ class User extends Authenticatable
         'phone_number',
         'id_number',
         'birth_date',
-
+        'role',
     ];
 
     /**

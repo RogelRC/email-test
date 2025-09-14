@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             'id_number' => '02112512345',
             'phone_number' => '55894552',
             'city_code' => '123',
+            'role' => 'admin',
         ]);
     }
 }

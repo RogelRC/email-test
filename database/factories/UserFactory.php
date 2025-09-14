@@ -26,11 +26,12 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make('Password123*'),
             'city_code' => fake()->randomNumber(5),
-            'phone_number' => fake()->numerify('###########'),
+            'phone_number' => fake()->numerify('##########'),
             'id_number' => fake()->numerify('###########'),
             'birth_date' => fake()->date(),
+            'role' => 'user',
         ];
     }
 }

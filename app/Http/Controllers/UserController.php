@@ -6,8 +6,10 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
+use App\Http\Traits\ApiResponseTrait;
 class UserController extends Controller
 {
+    use ApiResponseTrait;
     public function index()
     {
         return User::all();
@@ -22,14 +24,26 @@ class UserController extends Controller
             "phone_number"=> "numeric|unique:users,phone_number|digits:10",
             "city_code"=> "required|numeric",
             "id_number"=> "required|numeric|unique:users,id_number|digits_between:1,11",
-            "birth_date" => "required|date|before:" . Carbon::now()->subYears(18)->format('Y-m-d')
+            "birth_date" => "required|date|before:" . Carbon::now()->subYears(18)->format('Y-m-d'),
+            "role" => "sometimes|string|in:user,admin"
         ]);
 
         if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+            return $this->validationError($validator, $request->except('password'));
         }
 
-        return User::create($request->all());
+        // Set default role if not provided
+        $data = $request->all();
+        if (!isset($data['role'])) {
+            $data['role'] = 'user';
+        }
+
+        try {
+            $user = User::create($data);
+            return $this->success($user, 'User created successfully', 201);
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 'Failed to create user', 500);
+        }
     }
 
     public function show($id)
@@ -40,7 +54,7 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        
+
         $validator = Validator::make($request->all(), [
             "name" => "sometimes|string|max:100",
             "email" => "sometimes|email|unique:users,email,{$id},id",
@@ -50,22 +64,29 @@ class UserController extends Controller
             "id_number" => "sometimes|numeric|digits_between:1,11|unique:users,id_number,{$id},id",
             "birth_date" => "sometimes|date|before:" . Carbon::now()->subYears(18)->format('Y-m-d')
         ]);
-    
+
         if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+            return $this->validationError($validator, $request->except('password'));
         }
-    
-        $user->update($validator->validated());
-    
-        return response()->json($user, 200);
+
+        try {
+            $user->update($validator->validated());
+            return $this->success($user, 'User updated successfully');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 'Failed to update user', 500);
+        }
     }
-    
+
 
     public function destroy($id)
     {
         $user = User::findOrFail($id);
 
-        $user->delete();
-        return $user;
+        try {
+            $user->delete();
+            return $this->success(null, 'User deleted successfully');
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 'Failed to delete user', 500);
+        }
     }
 }

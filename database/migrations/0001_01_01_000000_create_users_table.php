@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('phone_number');
             $table->string('id_number');
             $table->date('birth_date');
+            $table->string('role')->default('user')->after('birth_date');
             $table->timestamps();
         });
     }
